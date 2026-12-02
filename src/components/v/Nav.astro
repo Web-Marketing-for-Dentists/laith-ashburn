@@ -1,0 +1,49 @@
+---
+/* Translucent, sticky header for the variants. Page content scrolls underneath it. The logo artwork
+   is light-on-dark, so the material is dark glass. Phone links keep data-phone-link /
+   data-phone-display so WhatConverts number swapping still works. */
+import Icon from "@/components/v/Icon.astro";
+import { site } from "@/utils/site";
+import { requestHref } from "@/utils/offer";
+
+interface Props { links?: { href: string; label: string }[]; bookHref?: string; }
+const { bookHref = requestHref, links = [
+  { href: "#results", label: "Results" },
+  { href: "#reviews", label: "Reviews" },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#visit", label: "Visit us" },
+] } = Astro.props;
+---
+<header class="vnav v-glass-dark">
+  <div class="v-wrap vnav__inner">
+    <a class="vnav__brand" href="/" aria-label={`${site.name} home`}>
+      <img src="/assets/images/logo.svg" alt={site.name} width="220" height="42" />
+    </a>
+    <nav class="vnav__links" aria-label="On this page">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <div class="vnav__actions">
+      <a class="v-btn v-btn--ghost v-btn--sm vnav__call" data-phone-link href={site.phoneHref} aria-label={`Call ${site.name} at ${site.phoneDisplay}`}>
+        <Icon name="phone" /><span data-phone-display>{site.phoneDisplay}</span>
+      </a>
+      <a class="v-btn v-btn--mint v-btn--sm vnav__book" href={bookHref}>
+        <span class="vnav__book-long">Free consult</span><span class="vnav__book-short">Book</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .vnav { position: sticky; top: 0; z-index: 40; color: var(--white); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1); }
+  .vnav__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--nav-h); }
+  .vnav__brand img { width: min(11.5rem, 40vw); height: auto; }
+  .vnav__links { display: none; gap: 1.75rem; font-size: 0.9rem; font-weight: 600; }
+  .vnav__links a { color: rgba(255, 255, 255, 0.78); text-decoration: none; white-space: nowrap; transition: color 160ms ease; }
+  .vnav__links a:hover { color: var(--white); }
+  .vnav__actions { display: flex; align-items: center; gap: 0.6rem; }
+  .vnav__call { display: none; }
+  .vnav__book-short { display: none; }
+  @media (min-width: 48rem) { .vnav__call { display: inline-flex; } }
+  @media (min-width: 72rem) { .vnav__links { display: flex; } }
+  @media (max-width: 47.99rem) { .vnav__book-long { display: none; } .vnav__book-short { display: inline; } }
+</style>

@@ -1,0 +1,120 @@
+/* Shared styles for the homepage design variants (/v1, /v2, /v3).
+   Principles borrowed from Apple's design talks: respond on press, critically damped motion,
+   translucent materials for chrome, size-specific tracking, and a reduced-motion / reduced-
+   transparency / high-contrast fallback for every effect. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-dark: rgba(6, 43, 67, 0.72);
+  --glass-light: rgba(255, 255, 255, 0.72);
+  --r-lg: 1.75rem;
+  --r-md: 1.125rem;
+  --r-sm: 0.75rem;
+  --shadow-card: 0 1px 2px rgba(6, 43, 67, 0.06), 0 12px 32px -12px rgba(6, 43, 67, 0.18);
+  --shadow-lift: 0 2px 4px rgba(6, 43, 67, 0.08), 0 24px 48px -16px rgba(6, 43, 67, 0.28);
+  --focus: 0 0 0 3px var(--white), 0 0 0 5px var(--ink);
+  --nav-h: 4.25rem;
+}
+
+html { scroll-padding-top: calc(var(--nav-h) + 1rem); -webkit-text-size-adjust: 100%; }
+body:has(.v-page) { background: var(--paper); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+
+/* ---------- Type: tracking and leading tighten as size grows ---------- */
+.v-h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(2.4rem, 6.2vw, 4.4rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.v-h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+.v-h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 1.75rem); line-height: 1.1; letter-spacing: -0.02em; }
+.v-lead { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.v-eyebrow { margin: 0; color: var(--copper); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.on-dark .v-eyebrow { color: var(--copper-light); }
+.on-dark .v-lead { color: rgba(255, 255, 255, 0.82); }
+.v-num { font-variant-numeric: tabular-nums; }
+.v-h1 em, .v-h2 em { font-style: italic; color: var(--rose); }
+.on-light .v-h1 em, .on-light .v-h2 em { color: var(--copper); }
+
+.on-dark { color: var(--white); }
+.on-light { color: var(--ink); }
+.v-wrap { width: min(var(--content), calc(100% - 2.5rem)); margin-inline: auto; }
+.v-section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.v-section-head { display: grid; gap: 0.9rem; max-width: 42rem; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+.v-section-head--center { margin-inline: auto; text-align: center; justify-items: center; }
+
+/* ---------- Buttons: feedback on press, instantly ---------- */
+.v-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 3.25rem; padding: 0.85rem 1.6rem; border: 1px solid transparent; border-radius: 999px;
+  font-size: 1rem; font-weight: 700; letter-spacing: -0.005em; line-height: 1.1; text-decoration: none; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+}
+.v-btn:active { transform: scale(0.965); transition-duration: 60ms; }
+.v-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.v-btn svg { width: 1.15em; height: 1.15em; flex: none; }
+.v-btn--lg { min-height: 3.6rem; padding-inline: 2rem; font-size: 1.08rem; }
+.v-btn--sm { min-height: 2.5rem; padding: 0.55rem 1.05rem; font-size: 0.9rem; }
+
+.v-btn--primary { background: var(--ink); color: var(--white); box-shadow: 0 8px 20px -8px rgba(6, 43, 67, 0.6); }
+.v-btn--primary:hover { background: #0a3a59; }
+.v-btn--mint { background: var(--mint); color: var(--ink); box-shadow: 0 10px 24px -10px rgba(120, 165, 151, 0.9); }
+.v-btn--mint:hover { background: #8cb7a9; }
+.v-btn--white { background: var(--white); color: var(--ink); }
+.v-btn--white:hover { background: var(--rose-soft); }
+.v-btn--ghost { background: transparent; color: inherit; border-color: currentColor; }
+.v-btn--ghost:hover { background: rgba(127, 127, 127, 0.14); }
+.v-btn--soft { background: rgba(6, 43, 67, 0.07); color: var(--ink); }
+.v-btn--soft:hover { background: rgba(6, 43, 67, 0.12); }
+.on-dark .v-btn--ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
+.v-cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 36rem) { .v-cta-row .v-btn { flex: 1 1 100%; } }
+
+/* ---------- Offer badge ---------- */
+.v-offer-pill { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.4rem 0.85rem 0.4rem 0.45rem; border-radius: 999px; background: rgba(250, 207, 201, 0.16); border: 1px solid rgba(250, 207, 201, 0.4); color: var(--rose); font-size: 0.85rem; font-weight: 700; }
+.v-offer-pill b { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; white-space: nowrap; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--rose); color: var(--ink); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.on-light .v-offer-pill { background: var(--rose-soft); border-color: rgba(197, 140, 104, 0.45); color: var(--ink); }
+.v-pulse { position: relative; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #e0524c; }
+.v-pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #e0524c; opacity: 0; animation: v-ping 2s var(--ease-out) infinite; }
+@keyframes v-ping { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* ---------- Trust chips ---------- */
+.v-chips { display: flex; flex-wrap: wrap; gap: 0.5rem 0.65rem; margin: 0; padding: 0; list-style: none; }
+.v-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; line-height: 1.2; }
+.v-chip svg { width: 1.05rem; height: 1.05rem; flex: none; }
+.on-dark .v-chip { background: rgba(255, 255, 255, 0.1); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.16); }
+.on-light .v-chip { background: var(--white); color: var(--ink); border: 1px solid var(--line); }
+.v-star { color: var(--star); }
+
+/* ---------- Materials ---------- */
+.v-glass-dark { background: var(--glass-dark); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+.v-glass-light { background: var(--glass-light); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+@media (prefers-reduced-transparency: reduce) {
+  .v-glass-dark { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .v-glass-light { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .v-glass-dark { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--white); }
+  .v-glass-light { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--ink); }
+}
+
+/* ---------- Cards ---------- */
+.v-card { background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
+.v-media { overflow: hidden; border-radius: var(--r-lg); box-shadow: var(--shadow-lift); background: var(--ink); }
+.v-media .bas-container { max-width: none; border-radius: 0; aspect-ratio: 4 / 3; }
+
+/* ---------- Scroll reveal: only hides once JS confirms it can reveal ---------- */
+.reveal-ready [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--d, 0ms); }
+.reveal-ready [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---------- Horizontal rails (native scroll-snap: momentum, rubber-banding and interruption for free) ---------- */
+.v-rail { display: flex; gap: 1rem; overflow-x: auto; padding: 0.5rem max(1.25rem, calc((100vw - var(--content)) / 2)) 1.5rem; scroll-snap-type: x mandatory; scroll-padding-inline: max(1.25rem, calc((100vw - var(--content)) / 2)); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.v-rail::-webkit-scrollbar { display: none; }
+.v-rail > * { scroll-snap-align: start; flex: none; }
+
+/* ---------- Footer clearance for the mobile sticky bar ---------- */
+@media (max-width: 47.99rem) { body:has(.v-page) { padding-bottom: 5.25rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .v-pulse::after { animation: none; }
+  .v-btn, .v-btn:active { transition: background-color 150ms ease; transform: none; }
+}

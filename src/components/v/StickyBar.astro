@@ -1,0 +1,46 @@
+---
+/* The "always one tap from converting" bar. `bar` is a full-width glass dock on phones only;
+   `pill` is a floating capsule on every screen size that settles in after the hero scrolls away. */
+import Icon from "@/components/v/Icon.astro";
+import { site } from "@/utils/site";
+import { requestHref } from "@/utils/offer";
+
+interface Props { mode?: "bar" | "pill"; label?: string; bookHref?: string; }
+const { mode = "bar", label = "Free consult", bookHref = requestHref } = Astro.props;
+---
+<div class:list={["vdock", `vdock--${mode}`, "v-glass-dark"]} data-dock={mode} role="region" aria-label="Call or book">
+  <a class="v-btn v-btn--ghost vdock__call" data-phone-link href={site.phoneHref} aria-label={`Call ${site.name} at ${site.phoneDisplay}`}>
+    <Icon name="phone" /><span>Call<span class="vdock__num"> <span data-phone-display>{site.phoneDisplay}</span></span></span>
+  </a>
+  <a class="v-btn v-btn--mint vdock__book" href={bookHref}><Icon name="calendar" />{label}</a>
+</div>
+
+<script>
+  // The pill stays out of the way until the hero's own buttons have scrolled off.
+  const dock = document.querySelector<HTMLElement>('[data-dock="pill"]');
+  if (dock) {
+    const hero = document.querySelector('[data-hero]');
+    const show = (on: boolean) => dock.classList.toggle('is-shown', on);
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => show(!e.isIntersecting), { threshold: 0 }).observe(hero);
+    } else show(true);
+  }
+</script>
+
+<style>
+  .vdock { position: fixed; z-index: 50; display: flex; gap: 0.6rem; color: var(--white); }
+  .vdock .v-btn { min-height: 3rem; font-size: 0.98rem; }
+  .vdock__call, .vdock__book { flex: 1; }
+
+  /* bar: phones only */
+  .vdock--bar { inset: auto 0 0 0; padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.12); }
+  .vdock__num { display: none; }
+  @media (min-width: 48rem) { .vdock--bar { display: none; } }
+
+  /* pill: every size */
+  .vdock--pill { left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); width: min(30rem, calc(100% - 1.5rem)); padding: 0.45rem; border-radius: 999px; box-shadow: 0 18px 40px -12px rgba(6, 43, 67, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    transform: translate(-50%, 160%); opacity: 0; transition: transform 520ms var(--ease-out), opacity 300ms ease; pointer-events: none; }
+  .vdock--pill.is-shown { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  @media (min-width: 48rem) { .vdock--pill .vdock__num { display: inline; } }
+  @media (prefers-reduced-motion: reduce) { .vdock--pill { transition: opacity 200ms ease; } }
+</style>

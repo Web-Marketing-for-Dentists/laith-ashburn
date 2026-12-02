@@ -1,0 +1,62 @@
+---
+/* Patient reviews as a horizontal, snap-scrolling rail. Quotes are shown exactly as published;
+   long ones are visually clamped with a "Read more" toggle rather than edited. */
+import Icon from "@/components/v/Icon.astro";
+import type { Review } from "@/utils/reviews";
+
+interface Props { reviews: readonly Review[]; tone?: "light" | "dark"; }
+const { reviews, tone = "light" } = Astro.props;
+---
+<div class:list={["vrail v-rail", `vrail--${tone}`]} tabindex="0" role="region" aria-label="Patient reviews. Scroll sideways to read more.">
+  {reviews.map((r) => (
+    <figure class="vrev">
+      <div class="vrev__stars" role="img" aria-label="Rated 5 out of 5 on Google">
+        {Array.from({ length: 5 }, () => <Icon name="star" />)}
+      </div>
+      <blockquote class="vrev__text" data-clamp>{r.text}</blockquote>
+      <button class="vrev__more" type="button" hidden>Read more</button>
+      <figcaption class="vrev__who">
+        {r.photo
+          ? <img src={r.photo} alt="" width="40" height="40" loading="lazy" decoding="async" />
+          : <span class="vrev__initial" aria-hidden="true">{r.name.charAt(0)}</span>}
+        <span><strong>{r.name}</strong><small>Google review</small></span>
+      </figcaption>
+    </figure>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.vrev').forEach((card) => {
+    const text = card.querySelector<HTMLElement>('[data-clamp]');
+    const btn = card.querySelector<HTMLButtonElement>('.vrev__more');
+    if (!text || !btn) return;
+    // Show the toggle only when the clamp actually hides something.
+    if (text.scrollHeight > text.clientHeight + 2) btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const open = card.classList.toggle('is-open');
+      btn.textContent = open ? 'Show less' : 'Read more';
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+</script>
+
+<style>
+  .vrail { align-items: flex-start; }
+  .vrev { display: flex; flex-direction: column; gap: 0.9rem; width: min(22rem, 84vw); margin: 0; padding: 1.5rem; border-radius: var(--r-lg); background: var(--white); color: var(--ink); box-shadow: var(--shadow-card); }
+  .vrail--dark .vrev { background: rgba(255, 255, 255, 0.07); color: var(--white); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+  .vrev__stars { display: flex; gap: 2px; color: var(--star); }
+  .vrev__stars :global(svg) { width: 1.05rem; height: 1.05rem; }
+  .vrev__text { margin: 0; font-size: 1.02rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .vrev.is-open .vrev__text { display: block; -webkit-line-clamp: unset; }
+  .vrail--dark .vrev__text { color: rgba(255, 255, 255, 0.92); }
+  .vrev__more { align-self: flex-start; margin-top: -0.3rem; padding: 0.2rem 0; border: 0; background: none; color: var(--copper); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+  .vrail--dark .vrev__more { color: var(--copper-light); }
+  .vrev__more:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+  .vrev__who { display: flex; align-items: center; gap: 0.75rem; margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+  .vrail--dark .vrev__who { border-top-color: rgba(255, 255, 255, 0.16); }
+  .vrev__who img, .vrev__initial { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; flex: none; }
+  .vrev__initial { display: grid; place-items: center; background: var(--copper); color: var(--white); font-weight: 700; }
+  .vrev__who span { display: grid; line-height: 1.25; }
+  .vrev__who small { color: var(--ink-soft); font-size: 0.78rem; }
+  .vrail--dark .vrev__who small { color: rgba(255, 255, 255, 0.65); }
+</style>

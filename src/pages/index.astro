@@ -1,93 +1,290 @@
 ---
+/* Homepage: "Offer first" (promoted from the /v1 design exploration).
+   The offer and the two ways to act (call, book) own the first screen; the before/after proves
+   it immediately beside them. Everything below answers the next objection in order: do others
+   like it (reviews), what does it cost (pricing), is it easy (hours, location). */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import BeforeAfter from "@/components/BeforeAfter.astro";
-import ProcedureCard from "@/components/ProcedureCard.astro";
-import GoogleRating from "@/components/GoogleRating.astro";
-import Reviews from "@/components/Reviews.astro";
+import Icon from "@/components/v/Icon.astro";
+import Nav from "@/components/v/Nav.astro";
+import StickyBar from "@/components/v/StickyBar.astro";
+import ReviewRail from "@/components/v/ReviewRail.astro";
+import Motion from "@/components/v/Motion.astro";
+import "@/styles/variants.css";
+import { google, site } from "@/utils/site";
 import { reviews } from "@/utils/reviews";
+import { getOffer, requestHref } from "@/utils/offer";
 
+const offer = getOffer();
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;
 const tiers = [
-  { label: "Single Dental Implant", price: "$2,999", unit: "per tooth", copy: "Replaces one missing tooth. Includes implant, abutment, and crown.", image: "/assets/images/single-implant.webp", alt: "Illustration of a single dental implant with its abutment and crown", width: 655, height: 438, fade: true },
-  { label: "Snap-On Denture", price: "$5,997", unit: "per arch", copy: "A removable denture that snaps onto dental implants for a secure, stable fit.", image: "/assets/images/snap-on-denture.webp", alt: "Illustration of a lower denture lifted above two dental implants", width: 500, height: 500 },
-  { label: "All-on-4", price: "$14,997", unit: "per arch", copy: "A full arch of fixed, non-removable teeth supported by four dental implants.", image: "/assets/images/all-on-4.webp", alt: "Illustration of a full arch of teeth seated on four dental implants", width: 306, height: 261 },
+  { label: "Single Dental Implant", price: offer.price, unit: "implant, abutment & crown", copy: "Replaces one missing tooth, start to finish.", image: "/assets/images/single-implant.webp", w: 655, h: 438, featured: true },
+  { label: "Snap-On Denture", price: "$5,997", unit: "per arch", copy: "A removable denture that snaps securely onto implants.", image: "/assets/images/snap-on-denture.webp", w: 500, h: 500 },
+  { label: "All-on-4", price: "$14,997", unit: "per arch", copy: "A full arch of fixed teeth on four implants.", image: "/assets/images/all-on-4.webp", w: 306, h: 261 },
+];
+const services = [
+  { name: "Dental Crowns", price: "$799", copy: "Restore strength and function with a crown made for your smile.", href: "/general/dental-crowns", image: "/assets/images/dental-crowns.webp", w: 1400, h: 933 },
+  { name: "Wisdom Tooth Extractions", price: "$299", copy: "Straightforward guidance for wisdom teeth that need care.", href: "/general/wisdom-tooth-extractions", image: "/assets/images/wisdom-tooth.webp", w: 1400, h: 1050 },
+  { name: "Root Canal Treatment", price: "$699", copy: "Focused treatment to relieve pain and preserve your natural tooth.", href: "/root-canal", image: "/assets/images/root-canal.webp", w: 1326, h: 1187 },
+];
+const stats = [
+  { big: google.rating, small: `Google rating`, star: true },
+  { big: google.reviewCount, small: "Patient reviews" },
+  { big: "30+", small: "Years of experience" },
+  { big: "1,000+", small: "Implants placed" },
 ];
 ---
-<BaseLayout>
-  <section class="hero">
-    <img class="hero__media" src="/assets/images/office.jpg" alt="" width="1920" height="1028" fetchpriority="high" />
-    <div class="hero__veil"></div>
-    <div class="shell hero__grid">
-      <div>
-        <p class="hero__kicker">Dental Implants Just <strong>$2,999</strong> Per Tooth!</p>
-        <h1 class="display">Local Dentist&nbsp;– <em>Dental Implant Expert</em></h1>
-        <p class="hero__copy">My Ashburn Dentist&nbsp;– located at Ashburn Farm &amp; Claiborne Pkwys&nbsp;– offers a comfortable dental experience to receive expert care in tooth replacement. With single dental implants just $2,999, schedule a FREE consultation to discover if we could save you money!</p>
-        <a class="button" href="/appointment-request?interest=Dental%20Implants">Request an appointment <span aria-hidden="true">↗</span></a>
-        <p class="hero__offer"><strong>Free</strong> Exam, X-Ray, and Consultation ($199 Value). Hurry! The offer ends soon.</p>
-        <div class="hero__rating"><GoogleRating href="#reviews" /></div>
+<BaseLayout header={false}>
+  <div class="v-page">
+    <Nav links={[
+      { href: "#reviews", label: "Reviews" },
+      { href: "#pricing", label: "Pricing" },
+      { href: "/general", label: "General dentistry" },
+      { href: "/meet-your-dentist", label: "Dr. Rusznak" },
+      { href: "#visit", label: "Visit us" },
+    ]} />
+
+    <!-- HERO -->
+    <section class="hero on-dark" data-hero>
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="v-wrap hero__grid">
+        <div class="hero__copy">
+          {offer.active && (
+            <p class="v-offer-pill"><b><span class="v-pulse"></span>&nbsp;{offer.endsLabel}</b> {offer.price} {offer.name}</p>
+          )}
+          <p class="v-eyebrow hero__eyebrow">Local dentist · Dental implant expert · Ashburn, VA</p>
+          <h1 class="v-h1">
+            {offer.active
+              ? <>Implant, abutment &amp; crown for <em class="v-num">{offer.price}</em>.</>
+              : <>Dental implants from <em class="v-num">{offer.price}</em> per tooth.</>}
+          </h1>
+          <p class="v-lead hero__lead">Start with a <strong>free exam, X-ray and consultation</strong> ({offer.consultValue} value) with Dr. Rusznak, who has placed more than 1,000 implants in 30+ years of practice.</p>
+          <div class="v-cta-row hero__cta">
+            <a class="v-btn v-btn--mint v-btn--lg" href={requestHref}><Icon name="calendar" />Schedule your free consult</a>
+            <a class="v-btn v-btn--ghost v-btn--lg" data-phone-link href={site.phoneHref}><Icon name="phone" /><span data-phone-display>{site.phoneDisplay}</span></a>
+          </div>
+          <ul class="v-chips hero__chips">
+            <li class="v-chip"><span class="v-star"><Icon name="star" /></span><span><b>{google.rating}</b> · {google.reviewCount} Google reviews</span></li>
+            <li class="v-chip"><Icon name="clock" />Open 5 days a week</li>
+            <li class="v-chip"><Icon name="card" />Ask about 0% financing</li>
+            <li class="v-chip"><Icon name="pin" />Ashburn Farm &amp; Claiborne Pkwys</li>
+          </ul>
+        </div>
+
+        <figure class="hero__proof">
+          <div class="v-media"><BeforeAfter alt="Before and after: dental implant patient of Dr. Rusznak" /></div>
+          <figcaption>Implant patient of Dr. Rusznak. Drag to compare. Individual results vary.</figcaption>
+        </figure>
       </div>
-      <div class="hero__comparison"><p class="eyebrow">Implant patient of Dr. Rusznak</p><BeforeAfter /></div>
-    </div>
-  </section>
-  <section class="section section--paper" id="pricing">
-    <div class="shell">
-      <p class="eyebrow">Dental implant pricing</p><h2 class="section-title pricing__title">Three ways to replace missing teeth</h2>
-      <div class="pricing__grid">
-        {tiers.map((tier) => (
-          <article class="price-card">
-            <img class={tier.fade ? "price-card__fade" : undefined} src={tier.image} alt={tier.alt} width={tier.width} height={tier.height} loading="lazy" decoding="async" />
-            <h3 class="price-card__label">{tier.label}</h3>
-            <p class="price-card__price">{tier.price}</p>
-            <p class="price-card__unit">{tier.unit}</p>
-            <p class="price-card__copy">{tier.copy}</p>
-          </article>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats on-light" aria-label="Practice highlights">
+      <div class="v-wrap stats__grid">
+        {stats.map((s, i) => (
+          <div class="stat" data-reveal style={`--d:${i * 70}ms`}>
+            <p class="stat__big v-num">{s.big}{s.star && <span class="v-star" aria-hidden="true"> ★</span>}</p>
+            <p class="stat__small">{s.small}</p>
+          </div>
         ))}
       </div>
-      <div class="pricing__foot">
-        <p class="prose">Ask about 0% financing for up to 24 months.</p>
-        <a class="button" href="/appointment-request?interest=Dental%20Implants">Request an appointment</a>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="v-section on-light reviews" id="reviews">
+      <div class="v-wrap">
+        <div class="v-section-head">
+          <p class="v-eyebrow">Verified Google reviews</p>
+          <h2 class="v-h2">Patients say it better than we can.</h2>
+          <p class="v-lead">Nervous patients, emergency visits, root canals and crowns. Quoted exactly as published on Google.</p>
+        </div>
       </div>
-    </div>
-  </section>
-  <section class="section section--rose">
-    <div class="shell grid grid--two doctor">
-      <img src="/assets/images/dr-zoltan-rusznak.webp" alt="Dr. Zoltan Rusznak" loading="lazy" />
-      <div><p class="eyebrow">Meet your dentist</p><h2 class="section-title">Dr. Zoltan Rusznak</h2><p class="prose">With more than 30 years of experience and 1,000+ implants placed, Dr. Rusznak helps patients understand the path that fits their goals and comfort.</p><a class="button button--outline" href="/meet-your-dentist">Meet Dr. Rusznak</a></div>
-    </div>
-  </section>
-  <section class="section section--paper"><div class="shell"><p class="eyebrow">More ways to care for your smile</p><h2 class="section-title">General dentistry</h2><div class="grid grid--three cards"><ProcedureCard name="Dental Crowns" price="$799" description="Restore strength and function with a crown made for your smile." href="/general/dental-crowns" image="/assets/images/dental-crowns.webp" /><ProcedureCard name="Wisdom Tooth Extractions" price="$299" description="Straightforward guidance for wisdom teeth that need care." href="/general/wisdom-tooth-extractions" image="/assets/images/wisdom-tooth.webp" /><ProcedureCard name="Root Canal Treatment" price="$699" description="Focused treatment to relieve pain and preserve your natural tooth." href="/root-canal" image="/assets/images/root-canal.webp" /></div></div></section>
-  <Reviews reviews={reviews} heading="Read Reviews from Our Patients" lead="What patients say about Dr. Rusznak and our Ashburn team on Google, quoted as published." />
-  <section class="section section--ink"><div class="shell consult"><div><p class="eyebrow">Ready when you are</p><h2 class="section-title">Let’s talk about your options.</h2></div><a class="button" href="/appointment-request">Request an appointment</a></div></section>
+      <ReviewRail reviews={reviews} />
+      <div class="v-wrap reviews__foot">
+        <a class="v-btn v-btn--soft" href={google.reviewsUrl} target="_blank" rel="noreferrer">Read all {google.reviewCount} reviews on Google <Icon name="arrow" /></a>
+        <a class="v-btn v-btn--soft" href="/patient-results">See more patient results <Icon name="arrow" /></a>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="v-section on-light pricing" id="pricing">
+      <div class="v-wrap">
+        <div class="v-section-head v-section-head--center">
+          <p class="v-eyebrow">Affordable, upfront pricing</p>
+          <h2 class="v-h2">Know the cost before you sit down.</h2>
+          <p class="v-lead">Three ways to replace missing teeth. Ask about 0% financing for up to 24 months.</p>
+        </div>
+        <div class="pricing__grid">
+          {tiers.map((t, i) => (
+            <article class:list={["tier", { "tier--featured": t.featured && offer.active }]} data-reveal style={`--d:${i * 90}ms`}>
+              {t.featured && offer.active && <p class="tier__tag"><span class="v-pulse"></span>{offer.endsLabel}</p>}
+              <img src={t.image} alt="" width={t.w} height={t.h} loading="lazy" decoding="async" class:list={[{ "tier__fade": t.featured }]} />
+              <h3 class="tier__label">{t.label}</h3>
+              <p class="tier__price v-num">{t.price}</p>
+              <p class="tier__unit">{t.unit}</p>
+              <p class="tier__copy">{t.copy}</p>
+              <a class:list={["v-btn", t.featured && offer.active ? "v-btn--mint" : "v-btn--soft"]} href={requestHref}>
+                {t.featured && offer.active ? "Claim this offer" : "Ask about this"}
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- GENERAL DENTISTRY (keeps the crown, wisdom tooth and root canal pages one tap away) -->
+    <section class="v-section on-light general" id="general">
+      <div class="v-wrap">
+        <div class="v-section-head">
+          <p class="v-eyebrow">More ways to care for your smile</p>
+          <h2 class="v-h2">General dentistry, same affordable pricing.</h2>
+        </div>
+        <div class="general__grid">
+          {services.map((s, i) => (
+            <a class="svc" href={s.href} data-reveal style={`--d:${i * 80}ms`}>
+              <img src={s.image} alt="" width={s.w} height={s.h} loading="lazy" decoding="async" />
+              <div class="svc__body">
+                <p class="v-eyebrow">From {s.price}</p>
+                <h3 class="v-h3">{s.name}</h3>
+                <p>{s.copy}</p>
+                <span class="svc__go">Learn more <Icon name="arrow" /></span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section class="v-section on-light visit" id="visit">
+      <div class="v-wrap visit__grid">
+        <div>
+          <p class="v-eyebrow">Conveniently located</p>
+          <h2 class="v-h2">Open 5 days a week, right where you shop.</h2>
+          <p class="v-lead visit__lead">At Ashburn Farm &amp; Claiborne Pkwys, close to home and easy to fit into your week.</p>
+          <ul class="visit__list">
+            <li><Icon name="pin" /><span><strong>{site.address}</strong><a href={mapsHref} target="_blank" rel="noreferrer">Get directions</a></span></li>
+            <li><Icon name="clock" /><span><strong>Open 5 days a week</strong>Call or request the time that suits you.</span></li>
+            <li><Icon name="phone" /><span><strong data-phone-sync><span data-phone-display>{site.phoneDisplay}</span></strong><a data-phone-link href={site.phoneHref}>Call now</a></span></li>
+          </ul>
+        </div>
+        <figure class="doc v-card" data-reveal>
+          <img src="/assets/images/dr-zoltan-rusznak.webp" alt="Dr. Zoltan Rusznak" width="598" height="726" loading="lazy" />
+          <figcaption>
+            <p class="v-eyebrow">Your dentist</p>
+            <p class="v-h3">Dr. Zoltan Rusznak</p>
+            <p>30+ years of experience and 1,000+ implants placed. Works at your pace, explains every option.</p>
+            <a href="/meet-your-dentist">Meet Dr. Rusznak <Icon name="arrow" /></a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final on-dark">
+      <div class="v-wrap final__inner">
+        <p class="v-eyebrow">{offer.active ? offer.endsLabel : "Ready when you are"}</p>
+        <h2 class="v-h2">Schedule your free consult today.</h2>
+        <p class="v-lead">{offer.active ? `${offer.price} ${offer.name}. ` : ""}Free exam, X-ray and consultation ({offer.consultValue} value).</p>
+        <div class="v-cta-row final__cta">
+          <a class="v-btn v-btn--mint v-btn--lg" href={requestHref}><Icon name="calendar" />Request an appointment</a>
+          <a class="v-btn v-btn--ghost v-btn--lg" data-phone-link href={site.phoneHref}><Icon name="phone" /><span data-phone-display>{site.phoneDisplay}</span></a>
+        </div>
+      </div>
+    </section>
+
+    <StickyBar mode="bar" />
+    <Motion />
+  </div>
 </BaseLayout>
 
 <style>
-  .hero { position: relative; isolation: isolate; overflow: hidden; min-height: 48rem; background: var(--ink); color: var(--white); }
-  .hero__media, .hero__veil { position: absolute; inset: 0; z-index: -2; height: 100%; width: 100%; object-fit: cover; }
-  .hero__media { filter: saturate(.55); }
-  .hero__veil { z-index: -1; background: rgba(3,28,45,.86); }
-  .hero__grid { display: grid; align-items: center; gap: 3rem; min-height: 48rem; padding-block: 5rem; }
-  .hero__kicker { margin: 0 0 1.25rem; color: var(--copper-light); font-size: clamp(1.1rem, 1.7vw, 1.45rem); font-weight: 700; line-height: 1.3; }
-  .hero__kicker strong { color: var(--white); }
-  .hero__copy { max-width: 39rem; border-left: 1px solid var(--copper-light); color: rgba(255,255,255,.88); font-size: 1.1rem; line-height: 1.7; margin: 2.25rem 0; padding-left: 1.25rem; }
-  .hero__offer { border-left: 2px solid var(--copper); font-size: .9rem; line-height: 1.55; margin-top: 1.5rem; max-width: 33rem; padding: 1rem 1.15rem; background: rgba(3,28,45,.54); }
-  .hero__rating { margin-top: 1.5rem; }
-  .hero__comparison { width: min(100%, 40rem); justify-self: end; }
-  .hero__comparison .eyebrow { margin-bottom: .75rem; color: var(--copper-light); }
-  .section { padding: 5rem 0; }
-  .section--paper { background: var(--paper); }.section--rose { background: var(--rose); }.section--ink { background: var(--ink); color: var(--white); }
-  .pricing__title { margin-top: .75rem; max-width: 44rem; }.pricing__grid { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
-  .price-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-top: 4px solid var(--copper); padding: clamp(1.25rem, 2.5vw, 2rem); background: var(--white); }
-  .price-card img { width: 100%; max-width: 15rem; height: 10rem; margin: 0 auto 1.5rem; object-fit: contain; }
-  /* The single-implant art runs its gum line to the image edges; fade them so it floats like the other two. */
-  .price-card__fade { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); }
-  .price-card__label { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-  .price-card__price { margin: .6rem 0 0; font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .price-card__unit { margin: .45rem 0 0; padding-bottom: 1rem; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-  .price-card__copy { margin: 1rem 0 0; color: var(--ink-soft); line-height: 1.6; }
-  .pricing__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2rem; }.pricing__foot .prose { margin: 0; }
-  .doctor { align-items: center; }.doctor img { aspect-ratio: 4/5; width: 100%; object-fit: cover; }.doctor .button { margin-top: 1rem; }
-  .cards { margin-top: 2rem; }.consult { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; }.consult .eyebrow { color: var(--copper-light); }.consult .section-title { max-width: 38rem; }
-  /* Subgrid keeps each card's label, price, and copy on shared rows, so a label that wraps doesn't push its price out of line. */
-  @media (min-width: 46rem) { .pricing__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }.price-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; } }
-  @media (min-width: 60rem) { .hero__grid { grid-template-columns: 1fr .9fr; }.hero__veil { background: linear-gradient(90deg, rgba(3,28,45,.94) 0%, rgba(3,28,45,.84) 50%, rgba(3,28,45,.7) 100%); } }
-  @media (max-width: 42rem) { .hero { min-height: auto; }.hero__grid { min-height: auto; padding-block: 4rem; }.consult { align-items: start; flex-direction: column; } }
+  /* hero */
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--ink); color: var(--white); padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(3rem, 7vw, 6rem); }
+  .hero__glow { position: absolute; inset: 0; z-index: -1; background:
+    radial-gradient(60rem 36rem at 85% -10%, rgba(250, 207, 201, 0.22), transparent 60%),
+    radial-gradient(40rem 30rem at -10% 110%, rgba(120, 165, 151, 0.22), transparent 60%); }
+  .hero__grid { display: grid; gap: clamp(2rem, 5vw, 3.5rem); align-items: center; }
+  .hero__copy { display: grid; justify-items: start; gap: 1.25rem; }
+  .hero__eyebrow { margin-top: 0.25rem; }
+  .hero__lead { max-width: 34rem; }
+  .hero__lead strong { color: var(--white); }
+  .hero__cta { margin-top: 0.5rem; }
+  .hero__chips { margin-top: 0.75rem; max-width: 38rem; }
+  .hero__proof { margin: 0; display: grid; gap: 0.85rem; }
+  .hero__proof figcaption { color: rgba(255, 255, 255, 0.7); font-size: 0.85rem; text-align: center; }
+  @media (min-width: 62rem) { .hero__grid { grid-template-columns: 1.05fr 0.95fr; } }
+
+  /* stats */
+  .stats { background: var(--white); border-bottom: 1px solid var(--line); }
+  .stats__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 1rem; padding-block: 2rem; }
+  .stat { text-align: center; }
+  .stat__big { margin: 0; font-family: var(--font-display); font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .stat__small { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; }
+  @media (min-width: 48rem) { .stats__grid { grid-template-columns: repeat(4, 1fr); padding-block: 2.75rem; } .stat + .stat { border-left: 1px solid var(--line); } }
+
+  /* reviews */
+  .reviews { background: var(--rose-soft); padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .reviews__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 0.5rem; }
+
+  /* general dentistry */
+  .general { background: var(--white); }
+  .general__grid { display: grid; gap: 1.25rem; }
+  .svc { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-lg); background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-card); transition: transform 240ms var(--ease-out), box-shadow 240ms ease; }
+  .svc:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+  .svc:active { transform: scale(0.985); transition-duration: 80ms; }
+  .svc:focus-visible { outline: none; box-shadow: var(--focus); }
+  .svc img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .svc__body { display: grid; flex: 1; align-content: start; gap: 0.5rem; padding: 1.4rem 1.5rem 1.6rem; }
+  .svc__body p { margin: 0; color: var(--ink-soft); line-height: 1.55; }
+  .svc__body .v-eyebrow { color: var(--copper); }
+  .svc__go { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.5rem; color: var(--ink); font-weight: 700; }
+  .svc__go :global(svg) { width: 1.1rem; height: 1.1rem; transition: transform 200ms var(--ease-out); }
+  .svc:hover .svc__go :global(svg) { transform: translateX(4px); }
+  @media (min-width: 52rem) { .general__grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .svc, .svc:hover, .svc:active { transform: none; } }
+
+  /* pricing */
+  .pricing { background: var(--paper); }
+  .pricing__grid { display: grid; gap: 1.25rem; align-items: stretch; }
+  .tier { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; padding: 2rem 1.5rem 1.75rem; border-radius: var(--r-lg); background: var(--white); box-shadow: var(--shadow-card); }
+  .tier img { width: 100%; max-width: 13rem; height: 8.5rem; object-fit: contain; margin-bottom: 1.25rem; }
+  .tier__fade { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); }
+  .tier__label { margin: 0; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.01em; }
+  .tier__price { margin: 0.5rem 0 0; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .tier__unit { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; }
+  .tier__copy { margin: 1rem 0 1.5rem; color: var(--ink-soft); line-height: 1.55; }
+  .tier .v-btn { margin-top: auto; width: 100%; }
+  .tier--featured { background: var(--ink); color: var(--white); box-shadow: var(--shadow-lift); }
+  .tier--featured .tier__unit, .tier--featured .tier__copy { color: rgba(255, 255, 255, 0.8); }
+  .tier__tag { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--rose); color: var(--ink); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  /* The single-implant art has a white background; on the dark card it sits on a light plate instead of a faded oval. */
+  .tier--featured img { margin-top: 1.5rem; padding: 0.35rem; border-radius: 1rem; background: #fff; -webkit-mask-image: none; mask-image: none; }
+  @media (min-width: 52rem) { .pricing__grid { grid-template-columns: repeat(3, 1fr); } }
+
+  /* visit */
+  .visit { background: var(--paper); }
+  .visit__grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .visit__lead { margin-top: 1rem; }
+  .visit__list { display: grid; gap: 1.25rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+  .visit__list li { display: flex; gap: 1rem; align-items: flex-start; }
+  .visit__list :global(svg) { width: 1.4rem; height: 1.4rem; margin-top: 0.15rem; color: var(--copper); flex: none; }
+  .visit__list span { display: grid; gap: 0.15rem; color: var(--ink-soft); }
+  .visit__list strong { color: var(--ink); }
+  .visit__list a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
+  .doc { display: grid; overflow: hidden; margin: 0; }
+  .doc img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
+  .doc figcaption { display: grid; gap: 0.5rem; padding: 1.5rem; }
+  .doc figcaption p { margin: 0; }
+  .doc figcaption p:not(.v-eyebrow):not(.v-h3) { color: var(--ink-soft); }
+  .doc a { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.5rem; color: var(--ink); font-weight: 700; text-decoration: none; }
+  .doc a :global(svg) { width: 1.1rem; height: 1.1rem; transition: transform 200ms var(--ease-out); }
+  .doc a:hover :global(svg) { transform: translateX(4px); }
+  @media (min-width: 52rem) { .visit__grid { grid-template-columns: 1.1fr 0.9fr; } }
+
+  /* final */
+  .final { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4rem, 9vw, 7rem); background: var(--ink); color: var(--white); text-align: center; }
+  .final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50rem 24rem at 50% 120%, rgba(120, 165, 151, 0.3), transparent 65%); }
+  .final__inner { display: grid; justify-items: center; gap: 1.1rem; }
+  .final__cta { justify-content: center; margin-top: 0.75rem; }
 </style>

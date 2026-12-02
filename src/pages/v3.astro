@@ -1,0 +1,284 @@
+---
+/* V3 — "Everything at a glance" (bento).
+   A visitor who scans for ten seconds should leave knowing the offer, the proof, the price, the
+   hours and where to go, so the first screens are one tile grid, each tile a single fact with its
+   own action. The page then ends on the real appointment form, so booking never needs a click
+   to another page. */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import BeforeAfter from "@/components/BeforeAfter.astro";
+import AppointmentForm from "@/components/AppointmentForm.astro";
+import Icon from "@/components/v/Icon.astro";
+import Nav from "@/components/v/Nav.astro";
+import StickyBar from "@/components/v/StickyBar.astro";
+import Motion from "@/components/v/Motion.astro";
+import "@/styles/variants.css";
+import { google, site } from "@/utils/site";
+import { reviews } from "@/utils/reviews";
+import { getOffer, requestHref } from "@/utils/offer";
+
+const offer = getOffer();
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;
+const quotes = ["Kavone B.", "Jason F.", "Cheryl P."].map((n) => reviews.find((r) => r.name === n)!);
+const tiers = [
+  { label: "Single implant", price: offer.price, note: offer.active ? "with abutment & crown" : "per tooth", hot: offer.active },
+  { label: "Snap-on denture", price: "$5,997", note: "per arch" },
+  { label: "All-on-4", price: "$14,997", note: "per arch" },
+];
+---
+<BaseLayout title="Dental Implants in Ashburn, VA | My Ashburn Dentist" noIndex={true} header={false}>
+  <div class="v-page">
+    <Nav bookHref="#book" links={[
+      { href: "#results", label: "Results" },
+      { href: "#pricing", label: "Pricing" },
+      { href: "#visit", label: "Visit us" },
+      { href: "#book", label: "Book" },
+    ]} />
+
+    <!-- HEADLINE -->
+    <section class="head on-light" data-hero>
+      <div class="v-wrap head__inner">
+        {offer.active && <p class="v-offer-pill"><b><span class="v-pulse"></span>{offer.endsLabel}</b> Special implant offer</p>}
+        <h1 class="v-h1">Dental implants, <em>{offer.price}</em>.<br />Schedule your free consult today.</h1>
+        <p class="v-lead">Dr. Rusznak and the My Ashburn Dentist team: 4.7 stars from {google.reviewCount} patients, open 5 days a week in Ashburn.</p>
+        <div class="v-cta-row head__cta">
+          <a class="v-btn v-btn--primary v-btn--lg" href="#book"><Icon name="calendar" />Request an appointment</a>
+          <a class="v-btn v-btn--soft v-btn--lg" data-phone-link href={site.phoneHref}><Icon name="phone" /><span data-phone-display>{site.phoneDisplay}</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO -->
+    <section class="bento-wrap on-light" id="results">
+      <div class="v-wrap">
+        <div class="bento">
+          <article class="tile tile--ink t-offer" data-reveal>
+            <p class="v-eyebrow">{offer.active ? offer.endsLabel : "Dental implants"}</p>
+            <p class="t-offer__price v-num">{offer.price}</p>
+            <p class="t-offer__name">{offer.name}</p>
+            <p class="t-offer__sub">Free exam, X-ray &amp; consultation ({offer.consultValue} value)</p>
+            <a class="v-btn v-btn--mint" href={requestHref}>{offer.active ? "Claim this offer" : "Schedule your free consult"} <Icon name="arrow" /></a>
+          </article>
+
+          <article class="tile tile--media t-slider" data-reveal style="--d:60ms">
+            <div class="v-media"><BeforeAfter alt="Before and after: dental implant patient of Dr. Rusznak" /></div>
+            <p class="t-slider__cap"><strong>Real patient of Dr. Rusznak.</strong> Drag to compare. Individual results vary.</p>
+          </article>
+
+          <article class="tile t-rating" data-reveal style="--d:100ms">
+            <a class="t-rating__link" href={google.reviewsUrl} target="_blank" rel="noreferrer" aria-label={`Rated ${google.rating} out of 5 from ${google.reviewCount} Google reviews. Read them on Google.`}>
+              <img src="/assets/images/google-verified-reviews.webp" alt="" width="800" height="499" loading="lazy" decoding="async" />
+              <span class="t-rating__score v-num">{google.rating}</span>
+              <span class="t-rating__stars" aria-hidden="true">{Array.from({ length: 5 }, () => <Icon name="star" />)}</span>
+              <span class="t-rating__count">{google.reviewCount} Google reviews</span>
+            </a>
+          </article>
+
+          <article class="tile tile--mint t-call" data-reveal style="--d:140ms">
+            <Icon name="phone" />
+            <p class="t-label">Talk to a person</p>
+            <a class="t-call__num v-num" data-phone-link href={site.phoneHref}><span data-phone-display>{site.phoneDisplay}</span></a>
+          </article>
+
+          <article class="tile t-hours" data-reveal style="--d:60ms">
+            <Icon name="clock" />
+            <p class="t-big">Open 5 days a week</p>
+            <p class="t-small">Call or request a time that fits your schedule.</p>
+          </article>
+
+          <article class="tile t-where" data-reveal style="--d:100ms">
+            <Icon name="pin" />
+            <p class="t-big">Ashburn Farm &amp; Claiborne Pkwys</p>
+            <p class="t-small">{site.address}</p>
+            <a class="t-link" href={mapsHref} target="_blank" rel="noreferrer">Get directions <Icon name="arrow" /></a>
+          </article>
+
+          <article class="tile tile--rose t-quotes" data-reveal>
+            <p class="v-eyebrow">What patients say</p>
+            <ul class="t-quotes__list">
+              {quotes.map((q) => (
+                <li>
+                  <div class="t-quotes__stars" role="img" aria-label="Rated 5 out of 5 on Google">{Array.from({ length: 5 }, () => <Icon name="star" />)}</div>
+                  <blockquote data-q>{q.text}</blockquote>
+                  <p class="t-quotes__who">{q.name} · Google review</p>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="tile t-doc" data-reveal style="--d:80ms">
+            <img src="/assets/images/dr-zoltan-rusznak.webp" alt="Dr. Zoltan Rusznak" width="598" height="726" loading="lazy" />
+            <div class="t-doc__body">
+              <p class="t-big">Dr. Zoltan Rusznak</p>
+              <p class="t-small">30+ years of experience. 1,000+ implants placed.</p>
+              <a class="t-link" href="/meet-your-dentist">Meet your dentist <Icon name="arrow" /></a>
+            </div>
+          </article>
+
+          <article class="tile t-price" id="pricing" data-reveal>
+            <div class="t-price__head">
+              <p class="v-eyebrow">Affordable, upfront pricing</p>
+              <p class="t-big">Know the cost before you sit down.</p>
+              <p class="t-small">Ask about 0% financing for up to 24 months.</p>
+            </div>
+            <ul class="t-price__list">
+              {tiers.map((t) => (
+                <li class:list={{ "is-hot": t.hot }}>
+                  <span class="t-price__label">{t.label}</span>
+                  <span class="t-price__amt v-num">{t.price}</span>
+                  <span class="t-price__note">{t.note}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISIT + BOOK -->
+    <section class="v-section book on-dark" id="book">
+      <div class="v-wrap book__grid">
+        <div class="book__copy">
+          <p class="v-eyebrow">{offer.active ? offer.endsLabel : "Free consultation"}</p>
+          <h2 class="v-h2">Schedule your <em>free consult</em> today.</h2>
+          <p class="v-lead">{offer.active ? `${offer.price} ${offer.name}. ` : ""}Tell us how to reach you and a team member will follow up to find a time. Prefer to talk now? Call <a class="book__tel" data-phone-link href={site.phoneHref}><span data-phone-display>{site.phoneDisplay}</span></a>.</p>
+          <ul class="book__list" id="visit">
+            <li><Icon name="check" />Free exam, X-ray &amp; consultation ({offer.consultValue} value)</li>
+            <li><Icon name="check" />Open 5 days a week</li>
+            <li><Icon name="check" />Ask about 0% financing for up to 24 months</li>
+            <li><Icon name="pin" />{site.address}</li>
+          </ul>
+        </div>
+        <div class="book__card v-card on-light"><AppointmentForm /></div>
+      </div>
+    </section>
+
+    <StickyBar mode="bar" label="Free consult" bookHref="#book" />
+    <Motion />
+  </div>
+</BaseLayout>
+
+<style>
+  /* headline */
+  .head { background: linear-gradient(180deg, var(--rose-soft), var(--paper)); padding-block: clamp(2.75rem, 7vw, 5rem) clamp(1.5rem, 4vw, 2.5rem); text-align: center; }
+  .head__inner { display: grid; justify-items: center; gap: 1.25rem; }
+  .head__inner .v-lead { max-width: 38rem; }
+  .head__cta { justify-content: center; margin-top: 0.25rem; }
+  .v-offer-pill b { color: var(--ink); }
+
+  /* bento */
+  .bento-wrap { background: var(--paper); padding-bottom: clamp(3rem, 7vw, 5.5rem); }
+  .bento { display: grid; gap: 1rem; }
+  .tile { position: relative; display: grid; align-content: start; gap: 0.5rem; padding: 1.5rem; overflow: hidden; border-radius: var(--r-lg); background: var(--white); box-shadow: var(--shadow-card); }
+  .tile > :global(svg) { width: 1.6rem; height: 1.6rem; color: var(--copper); }
+  .tile p { margin: 0; }
+  .tile--ink { background: var(--ink); color: var(--white); }
+  .tile--mint { background: var(--mint); color: var(--ink); }
+  .tile--mint > :global(svg) { color: var(--ink); }
+  .tile--rose { background: var(--rose); }
+  .tile--media { padding: 0; background: var(--ink); color: var(--white); }
+  .t-label { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .t-big { font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 1.85rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+  .t-small { color: var(--ink-soft); line-height: 1.5; }
+  .t-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
+  .t-link :global(svg) { width: 1.05rem; height: 1.05rem; transition: transform 200ms var(--ease-out); }
+  .t-link:hover :global(svg) { transform: translateX(4px); }
+
+  /* mobile order: the offer, then the proof */
+  .t-offer { order: -3; } .t-slider { order: -2; } .t-rating { order: -1; }
+
+  .t-offer { gap: 0.35rem; padding: 1.75rem; }
+  .t-offer .v-eyebrow { margin-bottom: 0.25rem; }
+  .t-offer__price { font-family: var(--font-display); font-size: clamp(4rem, 10vw, 6.5rem); font-weight: 600; letter-spacing: -0.05em; line-height: 0.95; background: linear-gradient(180deg, #fff 30%, var(--rose) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .t-offer__name { font-size: 1.15rem; font-weight: 700; }
+  .t-offer__sub { color: rgba(255, 255, 255, 0.78); margin-bottom: 0.75rem !important; }
+  .t-offer .v-btn { justify-self: start; }
+
+  .t-slider .v-media { border-radius: 0; box-shadow: none; }
+  .t-slider__cap { padding: 0.9rem 1.25rem 1.1rem; font-size: 0.88rem; color: rgba(255, 255, 255, 0.8); }
+  .t-slider__cap strong { color: var(--white); }
+
+  .t-rating { padding: 0; }
+  .t-rating__link { display: grid; justify-items: center; gap: 0.35rem; padding: 1.5rem; color: var(--ink); text-decoration: none; transition: background-color 200ms ease; }
+  .t-rating__link:hover { background: var(--rose-soft); }
+  .t-rating__link img { width: 9.5rem; height: auto; }
+  .t-rating__score { font-family: var(--font-display); font-size: 4.25rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+  .t-rating__stars { display: flex; gap: 3px; color: var(--star); }
+  .t-rating__stars :global(svg) { width: 1.3rem; height: 1.3rem; }
+  .t-rating__count { color: var(--ink-soft); font-weight: 700; }
+
+  .t-call { align-content: center; }
+  .t-call__num { color: var(--ink); font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; text-decoration: none; }
+  .t-call__num:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .t-quotes__list { display: grid; gap: 1.25rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+  .t-quotes__list li { display: grid; gap: 0.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(6, 43, 67, 0.18); }
+  .t-quotes__list li:first-child { padding-top: 0; border-top: 0; }
+  .t-quotes__stars { display: flex; gap: 2px; color: #b27a00; }
+  .t-quotes__stars :global(svg) { width: 1rem; height: 1rem; }
+  .t-quotes blockquote { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; margin: 0; line-height: 1.55; }
+  .t-quotes__who { font-size: 0.85rem; font-weight: 700; }
+
+  .t-doc { padding: 0; grid-template-rows: auto 1fr; }
+  .t-doc img { width: 100%; height: 14rem; object-fit: cover; object-position: top; }
+  .t-doc__body { display: grid; align-content: start; gap: 0.35rem; padding: 1.25rem 1.5rem 1.5rem; }
+
+  .t-price { gap: 1.5rem; }
+  .t-price__head { display: grid; gap: 0.4rem; }
+  .t-price__list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .t-price__list li { display: grid; gap: 0.15rem; padding: 1.1rem 1.25rem; border-radius: var(--r-md); background: var(--paper); }
+  .t-price__list li.is-hot { background: var(--rose); }
+  .t-price__label { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-soft); }
+  .t-price__amt { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.05; }
+  .t-price__note { color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; }
+
+  @media (min-width: 48rem) {
+    .bento { grid-template-columns: repeat(6, 1fr); gap: 1.1rem; }
+    .t-slider { order: -3; grid-column: span 6; }
+    .t-offer { order: -2; grid-column: span 3; }
+    .t-rating { order: -1; grid-column: span 3; }
+    .t-call, .t-hours, .t-where { grid-column: span 2; }
+    .t-quotes { grid-column: span 6; }
+    .t-doc { grid-column: span 6; grid-template-columns: 13rem 1fr; grid-template-rows: auto; }
+    .t-doc img { height: 100%; min-height: 12rem; }
+    .t-doc__body { align-content: center; padding: 1.5rem; }
+    .t-price { grid-column: span 6; grid-template-columns: 0.9fr 1.6fr; align-items: center; gap: 2rem; padding: 2rem; }
+    .t-price__list { grid-template-columns: repeat(3, 1fr); }
+    .t-quotes__list { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .t-quotes__list li { padding: 0 0 0 1.5rem; border-top: 0; border-left: 1px solid rgba(6, 43, 67, 0.18); }
+    .t-quotes__list li:first-child { padding-left: 0; border-left: 0; }
+    .t-quotes blockquote { -webkit-line-clamp: 9; }
+  }
+  /* Desktop: the before/after owns the left, two rows tall; the offer and the rating stack beside it. */
+  @media (min-width: 62rem) {
+    .bento { grid-template-columns: repeat(12, 1fr); }
+    .t-slider { grid-column: span 7; grid-row: span 2; }
+    .t-offer { grid-column: span 5; align-content: center; }
+    .t-rating { grid-column: span 5; }
+    .t-call, .t-hours, .t-where { grid-column: span 4; }
+    .t-quotes { grid-column: span 8; }
+    .t-doc { grid-column: span 4; grid-template-columns: none; grid-template-rows: auto 1fr; }
+    .t-doc img { height: 14rem; }
+    .t-doc__body { align-content: start; padding: 1.25rem 1.5rem 1.5rem; }
+    .t-price { grid-column: span 12; }
+  }
+
+  /* book */
+  .book { position: relative; isolation: isolate; background: var(--ink); }
+  .book::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50rem 30rem at 90% 0%, rgba(250, 207, 201, 0.16), transparent 60%), radial-gradient(40rem 30rem at 0% 100%, rgba(120, 165, 151, 0.2), transparent 60%); }
+  .book__grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .book__copy { display: grid; gap: 1.1rem; justify-items: start; }
+  .book__tel { color: var(--white); font-weight: 700; text-underline-offset: 3px; }
+  .book__list { display: grid; gap: 0.75rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+  .book__list li { display: flex; align-items: flex-start; gap: 0.75rem; font-weight: 600; }
+  .book__list :global(svg) { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; color: var(--mint); flex: none; }
+  .book__grid > * { min-width: 0; }
+  .book__card { padding: clamp(1.5rem, 4vw, 2.25rem); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5); }
+  /* The form styles its labels nowrap; let the long consent sentence wrap so it can't widen the card. */
+  .book__card :global(.checkbox > span) { white-space: normal; }
+  /* Match the form's controls to the variants' rounder language. */
+  .book__card :global(input), .book__card :global(select), .book__card :global(textarea) { border-radius: var(--r-sm); }
+  .book__card :global(.button) { border-radius: 999px; min-height: 3.4rem; font-size: 0.85rem; background: var(--ink); color: var(--white); }
+  .book__card :global(.button:hover) { background: #0a3a59; }
+  .book__card :global(.appointment-success) { background: var(--rose); border-radius: var(--r-md); }
+  @media (min-width: 62rem) { .book__grid { grid-template-columns: 0.9fr 1.1fr; } }
+</style>

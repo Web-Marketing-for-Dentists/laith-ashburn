@@ -4,8 +4,8 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import { site } from "@/utils/site";
 
-interface Props { title?: string; description?: string; noIndex?: boolean; }
-const { title = site.title, description = site.description, noIndex = false } = Astro.props;
+interface Props { title?: string; description?: string; noIndex?: boolean; header?: boolean; }
+const { title = site.title, description = site.description, noIndex = false, header = true } = Astro.props;
 const ga4 = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? "G-G02B9W4PGM";
 const whatConvertsAccount = import.meta.env.PUBLIC_WHATCONVERTS_ACCOUNT ?? "129138";
 const whatConvertsSrc = `https://s.ksrndkehqnwntyxlhgto.com/${whatConvertsAccount}.js`;
@@ -69,7 +69,7 @@ const whatConvertsSrc = `https://s.ksrndkehqnwntyxlhgto.com/${whatConvertsAccoun
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    {header && <Header />}
     <main id="main"><slot /></main>
     <Footer />
   </body>
