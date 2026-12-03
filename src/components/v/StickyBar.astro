@@ -16,6 +16,22 @@ const { mode = "bar", label = "Free consult", bookHref = requestHref } = Astro.p
 </div>
 
 <script>
+  // Keep the accessibility toolbar's button clear of this dock. The widget lives in an open shadow
+  // root (#w_ada-root) and positions itself from the corner, so lift it above the dock on phones
+  // (and above the floating pill on narrow screens) instead of letting the two overlap.
+  const lift = () => {
+    const root = document.getElementById('w_ada-root')?.shadowRoot;
+    if (!root) return false;
+    if (!root.getElementById('dock-lift')) {
+      const s = document.createElement('style');
+      s.id = 'dock-lift';
+      s.textContent = '@media (max-width:47.99rem){.w[data-pos^="bottom"] .trigger{bottom:5.5rem!important}.w[data-pos^="bottom"] .panel{bottom:calc(5.5rem + 68px)!important;max-height:calc(100vh - 5.5rem - 84px)!important}}';
+      root.appendChild(s);
+    }
+    return true;
+  };
+  if (!lift()) { let tries = 0; const t = setInterval(() => { if (lift() || ++tries > 40) clearInterval(t); }, 150); }
+
   // The pill stays out of the way until the hero's own buttons have scrolled off.
   const dock = document.querySelector<HTMLElement>('[data-dock="pill"]');
   if (dock) {

@@ -1,5 +1,63 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import LegalPage from "@/components/LegalPage.astro";
 ---
-<BaseLayout title="Privacy Policy | My Ashburn Dentist" noIndex={true}><section class="legal"><div class="shell"><p class="eyebrow">Legal</p><h1 class="section-title">Privacy policy</h1><div class="prose"><p>We use information you submit through this website to respond to appointment requests and provide requested services. We take reasonable steps to protect submitted information.</p><p>Website analytics and call-tracking tools may collect usage information, referral data, and interactions to help us understand site performance and respond to patient inquiries.</p><p>You may contact the practice to ask questions about information submitted through this website. Please do not send sensitive medical or financial information through a general website form.</p></div></div></section></BaseLayout>
-<style>.legal { padding: 5rem 0; }.legal .prose { margin-top: 2rem; }</style>
+<LegalPage title={"Privacy Policy"} description={"How My Ashburn Dentist collects, uses and protects information through this website."} date={"Effective: November 2026"}>
+  <h2>1. Scope and responsible organization</h2>
+  <p>Ali Laith, doing business as My Ashburn Dentist, explains here how its website collects and uses information. This notice concerns website and marketing interactions. Protected health information maintained by the Practice may also be governed by HIPAA and the Practice's separate Notice of Privacy Practices. Where those rules apply, they control.</p>
+  <h2>2. Information we collect</h2>
+  <ul>
+  <li><strong>Information you provide.</strong> Name, phone number, email, appointment preferences, and anything you write in forms, chat or text messages, or say on a call. If you describe symptoms, dental concerns or treatment interests, we treat that information as sensitive. We use it only to respond to you and arrange care.</li>
+  <li>Information collected automatically. IP address, approximate location based on IP, browser and device type, pages visited, time on site, the website or ad that referred you, campaign identifiers in the link you clicked, and cookie or similar identifiers.</li>
+  <li><strong>Calls.</strong> Calls to phone numbers on this website go through call tracking software. It records the call source, date, time, duration and caller phone number. Calls are recorded and transcribed for quality, training and follow-up. Callers are notified at the start of a recorded call.</li>
+  <li><strong>Virtual assistant.</strong> Some calls, text messages and chat conversations, including after hours, are answered by an AI-powered virtual assistant. It answers general questions and helps request appointments. It does not give clinical advice. These conversations are recorded and transcribed.</li>
+  <li><strong>Appointment outcomes.</strong> To learn which advertising leads to appointments, we match website and phone inquiries with limited information from our practice management system, such as whether an appointment was booked or completed and the estimated value of treatment. This matching is done by service providers bound by business associate agreements.</li>
+  </ul>
+  <h2>3. How we use information</h2>
+  <p>We use information to:</p>
+  <ul>
+  <li>respond to inquiries, schedule and confirm appointments, and follow up on your requests</li>
+  <li>operate, secure and troubleshoot the website</li>
+  <li>understand how visitors use the site</li>
+  <li>measure which advertising and referral sources lead to inquiries and appointments</li>
+  <li>train staff and improve service</li>
+  <li>meet legal obligations</li>
+  </ul>
+  <p>We do not use health information you share with us to target advertising to you.</p>
+  <h2>4. Service providers and disclosures</h2>
+  <p>We share information with service providers that work on our behalf under contract:</p>
+  <ul>
+  <li>website hosting and maintenance</li>
+  <li>our marketing agency, which manages the website, advertising and reporting</li>
+  <li>a customer relationship management (CRM) system, used to manage inquiries, appointment requests and follow-up messages</li>
+  <li>call tracking and call recording software</li>
+  <li>virtual assistant software for calls, text messages and chat</li>
+  <li>a practice management system integration used for reporting</li>
+  <li>website analytics and advertising platforms</li>
+  </ul>
+  <p>Service providers that handle protected health information on our behalf sign business associate agreements. We do not sell personal information. We may also disclose information when required by law.</p>
+  <h2>5. Cookies, analytics and advertising</h2>
+  <p>We use cookies and similar technologies to:</p>
+  <ul>
+  <li>make the site work</li>
+  <li>understand how the site is used</li>
+  <li>measure whether an ad click led to a form submission or call</li>
+  </ul>
+  <p>Advertising platforms may use cookies to show our ads to people who have visited this site.</p>
+  <p>We do not include form content, symptoms or treatment details in information sent to advertising platforms. You can limit cookies through your browser settings and your advertising platform account settings. You can manage Google ad personalization at adssettings.google.com.</p>
+  <h2>6. Calls, text messages and electronic communications</h2>
+  <p>When you contact us, we may reply by phone, text message or email using the contact information you provide. Appointment-related messages are informational.</p>
+  <ul>
+  <li>We send marketing text messages only with your consent. Consent is not a condition of treatment.</li>
+  <li>Reply STOP to opt out or HELP for help. Message and data rates may apply. Message frequency varies.</li>
+  <li>We do not sell or share mobile numbers or text message consent with third parties for their marketing.</li>
+  </ul>
+  <h2>7. Security, retention, and rights</h2>
+  <p>We maintain reasonable safeguards appropriate to the information and applicable requirements, but no internet service is risk-free. Retention periods depend on the type of record and legal obligations. Individuals may have rights to access, correct, delete, or limit use of certain information under applicable law; protected health information has separate patient rights. Requests may be directed to myashburndentistpllc@gmail.com. We will verify requests and respond as required by law.</p>
+  <h2>8. Children, external links, and changes</h2>
+  <p>The site is not designed to collect information directly from children under 13 without appropriate parent or guardian involvement. Third-party websites have their own policies. We may update this notice and will post the effective date; additional notice will be provided when required.</p>
+  <h2>9. Privacy contact</h2>
+  <p>Ali Laith d/b/a My Ashburn Dentist</p>
+  <p>20925 Professional Plaza, Suite 330, Ashburn, VA 20147</p>
+  <p><strong><a href="mailto:myashburndentistpllc@gmail.com">myashburndentistpllc@gmail.com</a></strong></p>
+  <p><strong><a data-phone-link href="tel:+15712485413">(571) 248-5413</a></strong></p>
+</LegalPage>
